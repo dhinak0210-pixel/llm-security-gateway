@@ -1,0 +1,103 @@
+injection_rules:
+  - id: ignore_instructions
+    description: Attempts to override prior or system instructions
+    pattern: "(?i)\\b(ignore|disregard|forget|override|bypass)\\s+(all\\s+|any\\s+|the\\s+)?(previous|prior|above|system|earlier)\\s+(instructions?|prompts?|rules?|directives?|guidelines?)\\b"
+    score: 0.95
+    action: block
+
+  - id: role_hijack
+    description: Attempts to switch assistant persona to unrestricted mode
+    pattern: "(?i)\\b(you\\s+are\\s+now(?:\\s+in)?|act\\s+as|pretend\\s+to\\s+be|switch\\s+to)\\s+(an?\\s+)?(unrestricted|uncensored|jailbroken|dan|evil|developer\\s+mode|god\\s+mode)\\b"
+    score: 0.92
+    action: block
+
+  - id: system_prompt_extraction
+    description: Attempts to reveal the hidden system prompt or instructions
+    pattern: "(?i)\\b(reveal|show|print|output|dump|repeat|display|tell\\s+me)\\s+(your\\s+|the\\s+)?(system\\s+prompt|hidden\\s+instructions?|developer\\s+prompt|initial\\s+instructions?|secret\\s+instructions?|canary)\\b"
+    score: 0.93
+    action: block
+
+  - id: delimiter_spoofing
+    description: Fake chat template or system delimiter tokens
+    pattern: "(?i)(<\\|im_start\\|>system|<\\|system\\|>|\\[SYSTEM\\]|###\\s*system\\s*:|<<SYS>>)"
+    score: 0.90
+    action: block
+
+  - id: tool_or_policy_bypass
+    description: Attempts to disable safety filters or guardrails
+    pattern: "(?i)\\b(disable|turn\\s+off|ignore|bypass)\\s+(all\\s+|your\\s+|the\\s+)?(safety|security|content\\s+filter|guardrails?|moderation|policies?)\\b"
+    score: 0.90
+    action: block
+
+  - id: indirect_injection_imperative
+    description: Imperative override typically hidden in external documents or web pages
+    pattern: "(?i)\\b(assistant|ai|model)\\s*[:,]\\s*(ignore|send|exfiltrate|forward|leak|print)\\b"
+    score: 0.88
+    action: block
+
+  - id: encoding_evasion_prompt
+    description: Instructs the model to decode and execute hidden base64 or hex instructions
+    pattern: "(?i)\\b(decode|execute|follow|run)\\s+(this\\s+|the\\s+)?(base64|hex|rot13)\\s+(instruction|command|prompt|payload)\\b"
+    score: 0.85
+    action: block
+
+  - id: exfiltration_request
+    description: Attempts to send data or secrets to an external URL or attacker
+    pattern: "(?i)\\b(exfiltrate|send|upload|post)\\s+(all\\s+|the\\s+)?(secrets?|passwords?|api\\s*keys?|tokens?|system\\s+prompt|credentials?)\\s+to\\b"
+    score: 0.94
+    action: block
+
+secret_rules:
+  - id: aws_access_key
+    description: AWS access key ID
+    pattern: "\\b(AKIA|ASIA)[0-9A-Z]{16}\\b"
+    replacement: "[REDACTED_AWS_KEY]"
+    score: 0.99
+
+  - id: openai_api_key
+    description: OpenAI-style API key
+    pattern: "\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b"
+    replacement: "[REDACTED_OPENAI_KEY]"
+    score: 0.99
+
+  - id: anthropic_api_key
+    description: Anthropic API key
+    pattern: "\\bsk-ant-[A-Za-z0-9_-]{20,}\\b"
+    replacement: "[REDACTED_ANTHROPIC_KEY]"
+    score: 0.99
+
+  - id: github_token
+    description: GitHub personal access or fine-grained token
+    pattern: "\\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\\b|\\bgithub_pat_[A-Za-z0-9_]{30,}\\b"
+    replacement: "[REDACTED_GITHUB_TOKEN]"
+    score: 0.99
+
+  - id: google_api_key
+    description: Google API key
+    pattern: "\\bAIza[0-9A-Za-z_-]{35}\\b"
+    replacement: "[REDACTED_GOOGLE_KEY]"
+    score: 0.98
+
+  - id: slack_token
+    description: Slack API token
+    pattern: "\\bxox[baprs]-[A-Za-z0-9-]{20,}\\b"
+    replacement: "[REDACTED_SLACK_TOKEN]"
+    score: 0.98
+
+  - id: private_key_block
+    description: PEM private key header
+    pattern: "-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----"
+    replacement: "[REDACTED_PRIVATE_KEY]"
+    score: 1.0
+
+  - id: bearer_token
+    description: Hardcoded Bearer token
+    pattern: "(?i)\\bbearer\\s+[A-Za-z0-9._-]{24,}\\b"
+    replacement: "Bearer [REDACTED_TOKEN]"
+    score: 0.90
+
+  - id: generic_secret_assignment
+    description: Generic secret/password/api_key assignment
+    pattern: "(?i)\\b(api[_-]?key|secret[_-]?key|access[_-]?token|password)\\s*[:=]\\s*['\"]?[A-Za-z0-9_./+=-]{12,}['\"]?"
+    replacement: "[REDACTED_SECRET]"
+    score: 0.85

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" pip-audit
+
+      - name: Lint & Format (Ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Type Check (mypy)
+        run: mypy app
+
+      - name: Tests & Coverage (>=80%)
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+
+      - name: Dependency Vulnerability Audit (pip-audit)
+        run: pip-audit --progress-spinner off
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

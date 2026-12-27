@@ -1,0 +1,34 @@
+version: 1
+default_action: allow
+fail_closed: true
+
+detectors:
+  regex_injection:
+    enabled: true
+    action: block
+    timeout_seconds: 1.0
+    score_threshold: 0.50
+
+  deberta_injection:
+    enabled: false
+    action: block
+    timeout_seconds: 5.0
+    score_threshold: 0.80
+
+  secret_detector:
+    enabled: true
+    action: mask
+    timeout_seconds: 1.0
+    score_threshold: 0.50
+
+  pii_detector:
+    enabled: true
+    action: mask
+    timeout_seconds: 2.0
+    score_threshold: 0.50
+
+  canary_detector:
+    enabled: true
+    action: block
+    timeout_seconds: 0.5
+    score_threshold: 0.50
