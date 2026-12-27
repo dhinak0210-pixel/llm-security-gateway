@@ -1,5 +1,7 @@
 FROM python:3.11-slim AS base
 
+ARG INSTALL_EXTRAS=""
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
@@ -14,12 +16,12 @@ COPY alembic ./alembic
 COPY policies ./policies
 COPY dashboard ./dashboard
 
-RUN pip install --upgrade pip && pip install . \
+RUN pip install --upgrade pip && pip install ".${INSTALL_EXTRAS}" \
     && chown -R appuser:appgroup /app
 
 USER appuser
 
-EXPOSE 8000 8501
+EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" || exit 1

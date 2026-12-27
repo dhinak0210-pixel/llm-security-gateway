@@ -124,6 +124,18 @@ def create_app(
     app = FastAPI(title="LLM Security Gateway", version="1.0.0", lifespan=lifespan)
     app.add_middleware(RequestContextMiddleware, max_request_bytes=cfg.max_request_bytes)
 
+    @app.get("/")
+    async def root() -> dict[str, str]:
+        return {
+            "service": "LLM Security Gateway",
+            "version": "1.0.0",
+            "docs": "/docs",
+            "health": "/health",
+            "ready": "/ready",
+            "metrics": "/metrics",
+            "chat_completions": "/v1/chat/completions",
+        }
+
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}

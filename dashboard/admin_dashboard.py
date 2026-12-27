@@ -6,14 +6,20 @@ from sqlalchemy import desc, select
 
 from app.auth import verify_password
 from app.db.models import AdminUser, APIKey, AuditLog
-from app.db.session import build_engine, build_session_factory, init_schema
+from app.db.session import build_engine, build_session_factory
 
 st.set_page_config(page_title="LLM Security Gateway Admin", layout="wide")
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./gateway.db")
-engine = build_engine(DATABASE_URL)
-init_schema(engine)
-SessionFactory = build_session_factory(engine)
+
+
+@st.cache_resource
+def _get_session_factory():
+    engine = build_engine(DATABASE_URL)
+    return build_session_factory(engine)
+
+
+SessionFactory = _get_session_factory()
 
 
 def _check_login(username: str, password: str) -> bool:
